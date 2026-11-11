@@ -65,6 +65,7 @@
   (fill-column-indicator ((t (:weight semilight :foreground "#773838"))))
 
   :custom
+
   ;; vertico
   (context-menu-mode t)
   (enable-recursive-minibuffers t)
@@ -205,6 +206,12 @@
          display-buffer-in-side-window)
        (side            . bottom)
        (window-height   . 0.5)))
+
+  (add-to-list 'display-buffer-alist
+             '("\\*Occur\\*"
+               (display-buffer-in-side-window)
+               (side . right)
+               (window-width . 0.4)))
 
   ;; Make other-window not repeatable
   (setq other-window-repeat-map nil)
