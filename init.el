@@ -338,12 +338,6 @@
 (use-package rust-mode
   :ensure t
   :after (eglot)
-  :custom
-  (exec-path-from-shell-shell-name
-    (pcase system-type
-      ('darwin "/opt/homebrew/bin/fish")
-      )
-    )
   :config
   (add-to-list 'eglot-server-programs
 	  (cons 'rust-mode (lambda (&rest _)
