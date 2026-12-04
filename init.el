@@ -800,7 +800,51 @@ Project %(projectile-project-root)" ;; initial newline is needed for %() to work
   :ensure t
   :hook
   (d-mode . my-d-mode-setup)
+  (d-mode . rainbow-rgb-d-keywords)
   :config
+  (defun rainbow-rgb-d-keywords ()
+    "Colorize D code like `Color(22, 22, 26, 255)`; alpha is blended over the default background."
+    (let* ((red-group 1)
+           (green-group 2)
+           (blue-group 3)
+           (alpha-group 4)
+           (regexp
+            (rx-let-eval
+                '((component (group-number)
+                   (group-n group-number (or (seq "0" (any "xX") (+ xdigit)) (+ digit)))))
+              (rx-to-string
+               `(seq symbol-start "Color(" (* space)
+                     (component ,red-group) (* space) "," (* space)
+                     (component ,green-group) (* space) "," (* space)
+                     (component ,blue-group) (* space) "," (* space)
+                     (component ,alpha-group) (* space) ")")
+               t)))
+           (number-at-group
+            (lambda (group)
+              (let ((text (match-string group)))
+                (if (string-match-p "\\`0[xX]" text)
+                    (string-to-number (substring text 2) 16)
+                  (string-to-number text)))))
+           (colorize
+            (lambda ()
+              (let* ((alpha (/ (funcall number-at-group alpha-group) 255.0))
+                     (background (mapcar (lambda (channel) (* channel 255))
+                                         (color-name-to-rgb (let ((name (face-background 'default nil t)))
+                                                             (if (color-defined-p name) name "black")))))
+                     (blend (lambda (group backdrop)
+                              (round (+ (* alpha (funcall number-at-group group))
+                                        (* (- 1 alpha) backdrop)))))
+                     (red (funcall blend red-group (nth 0 background)))
+                     (green (funcall blend green-group (nth 1 background)))
+                     (blue (funcall blend blue-group (nth 2 background))))
+                (put-text-property
+                 (match-beginning 0) (match-end 0) 'face
+                 `(:background ,(format "#%02x%02x%02x" red green blue)
+                   :foreground ,(if (> (+ red green blue) 382) "black" "white")))
+                nil))))
+      (font-lock-add-keywords nil `((,regexp (0 (funcall ',colorize)))) 'append)
+      (font-lock-flush)))
+
   (with-eval-after-load 'eglot
     (add-to-list 'eglot-server-programs
       (cons 'd-mode (list "nix" "run" "nixpkgs#serve-d" "--"))))
