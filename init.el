@@ -951,6 +951,13 @@ Project %(projectile-project-root)" ;; initial newline is needed for %() to work
   :ensure t
   :mode "\\.nix\\'")
 
+(use-package ghostel
+  :ensure t)
+
+(use-package diff-review
+  :ensure (diff-review :type git :host github :repo "xiaoxinghu/diff-review" ))
+
+
 (provide 'init)
 
 ;;; init.el ends here
