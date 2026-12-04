@@ -798,13 +798,12 @@ Project %(projectile-project-root)" ;; initial newline is needed for %() to work
 
 (use-package d-mode
   :ensure t
-  :after (eglot)
   :hook
   (d-mode . my-d-mode-setup)
   :config
-  (add-to-list 'eglot-server-programs
-    (cons 'd-mode (list (format "%s/.code-d/bin/serve-d" (getenv "HOME"))))
-    )
+  (with-eval-after-load 'eglot
+    (add-to-list 'eglot-server-programs
+      (cons 'd-mode (list "nix" "run" "nixpkgs#serve-d" "--"))))
   )
 ;; end dlang
 
